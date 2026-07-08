@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  --mejiku-orange: #F66606;
+  --mejiku-yellow: #FAB800;
+  --mejiku-blue: #009EFF;
+  --mejiku-bg: #FFFDF8;
+  --mejiku-soft-blue: #EAF7FF;
+  --mejiku-aqua: #DDF8FA;
+  --mejiku-navy: #173B75;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--mejiku-bg);
+  color: var(--mejiku-navy);
+  font-family: var(--font-nunito), system-ui, sans-serif;
+}
+
+@layer components {
+  .font-heading {
+    font-family: var(--font-fredoka), system-ui, sans-serif;
+  }
+
+  .font-body {
+    font-family: var(--font-nunito), system-ui, sans-serif;
+  }
+
+  .primary-button {
+    @apply inline-flex items-center justify-center rounded-full bg-[#F66606]
+    px-6 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-300
+    hover:scale-[1.03] hover:bg-[#ff7a1a] active:scale-95;
+  }
+
+  .secondary-button {
+    @apply inline-flex items-center justify-center rounded-full border-2
+    border-[#009EFF] bg-white px-6 py-3 text-sm font-bold text-[#009EFF]
+    shadow-sm transition-all duration-300
+    hover:scale-[1.03] hover:bg-[#EAF7FF] active:scale-95;
+  }
+
+  .floating {
+    animation: floating 3s ease-in-out infinite;
+  }
+
+  @keyframes floating {
+    0%, 100% {
+      transform: translateY(0);
+    }
+
+    50% {
+      transform: translateY(-15px);
+    }
+  }
+
+  .scrollbar-hide::-webkit-scrollbar {
+  display: none;
+  } 
+
+  .scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  }
+}
+
+@supports not (height: 100dvh) {
+  aside {
+    height: -webkit-fill-available;
+  }
+}
