@@ -1,3 +1,5 @@
+export const PRODUCTS_STORAGE_KEY = "mejiku-products-v1";
+
 export const dashboardProducts = [
   {
     slug: "mystery-number",
@@ -21,6 +23,7 @@ export const dashboardProducts = [
       "/dashboard/product/mystery-number/7.png",
       "/dashboard/product/mystery-number/8.png",
     ],
+    downloadUrl: "/dashboard/downloads/mystery-number.pdf",
     detailText:
       'Asah "Number Sense" si kecil dengan cara menyenangkan. Mystery Number membantu anak mengenal angka, jumlah, dan konsep bilangan melalui kartu edukatif yang menarik. Anak tidak hanya menghafal angka, tetapi juga memahami hubungan angka dengan jumlah benda secara visual.',
     bullets: [
@@ -56,8 +59,9 @@ export const dashboardProducts = [
       "/dashboard/products/geometry-treasure/7.png",
       "/dashboard/products/geometry-treasure/8.png",
     ],
+    downloadUrl: "/dashboard/downloads/geometry-treasure.pdf",
     detailText:
-      'Geometry Treasure adalah edugame matematika yang membantu anak mengenal bentuk geometri dengan cara bermain. Pemain diajak mengumpulkan harta karun sambil melatih strategi, pengamatan, dan kemampuan mengenali bentuk.',
+      "Geometry Treasure adalah edugame matematika yang membantu anak mengenal bentuk geometri dengan cara bermain. Pemain diajak mengumpulkan harta karun sambil melatih strategi, pengamatan, dan kemampuan mengenali bentuk.",
     bullets: [
       "● Domain Konten: Geometri dasar.",
       "● Syarat Kemampuan: Anak mulai mengenal bentuk.",
@@ -81,6 +85,7 @@ export const dashboardProducts = [
     category: "Worksheet",
     description: "Sample worksheet aktivitas Ramadhan untuk anak.",
     image: "/dashboard/products/product-11.png",
+    downloadUrl: "/dashboard/downloads/worksheet-ramadhan-activity-sample.pdf",
     detailText:
       "Worksheet Ramadhan Activity for Kids versi sample membantu anak mengenal aktivitas Ramadhan melalui kegiatan sederhana, menyenangkan, dan mudah diikuti di rumah.",
     bullets: [
@@ -104,6 +109,7 @@ export const dashboardProducts = [
     category: "Buku",
     description: "Sample buku untuk mengenalkan bangun ruang kepada anak.",
     image: "/dashboard/products/product-10.png",
+    downloadUrl: "/dashboard/downloads/ensiklopedia-bangun-ruang-sample.pdf",
     detailText:
       "Ensiklopedia Bangun Ruang versi sample membantu anak mengenal bentuk ruang melalui visual yang sederhana dan dekat dengan kehidupan sehari-hari.",
     bullets: [
@@ -127,6 +133,7 @@ export const dashboardProducts = [
     category: "Worksheet",
     description: "Worksheet aktivitas Ramadhan lengkap untuk anak.",
     image: "/dashboard/products/product-11.png",
+    downloadUrl: "",
     detailText:
       "Worksheet Ramadhan Activity for Kids berisi aktivitas tematik yang membantu anak belajar, berkreasi, dan memahami nilai Ramadhan melalui kegiatan yang ringan dan menyenangkan.",
     bullets: [
@@ -150,6 +157,7 @@ export const dashboardProducts = [
     category: "Worksheet",
     description: "Worksheet algebra sederhana untuk anak TK.",
     image: "/dashboard/products/product-3.png",
+    downloadUrl: "",
     detailText:
       "Printable Worksheet Algebra membantu anak TK mengenal pola, hubungan sederhana, dan dasar berpikir aljabar melalui aktivitas visual.",
     bullets: [
@@ -172,6 +180,7 @@ export const dashboardProducts = [
     category: "Worksheet",
     description: "Worksheet berhitung dasar untuk anak TK.",
     image: "/dashboard/products/product-4.png",
+    downloadUrl: "",
     detailText:
       "Printable Worksheet Count membantu anak mengenal konsep menghitung, mencocokkan jumlah, dan memahami bilangan dasar.",
     bullets: [
@@ -194,6 +203,7 @@ export const dashboardProducts = [
     category: "Worksheet",
     description: "Worksheet geometri dasar untuk anak TK.",
     image: "/dashboard/products/product-5.png",
+    downloadUrl: "",
     detailText:
       "Printable Worksheet Geometry membantu anak mengenal bentuk, pola, dan konsep geometri dasar melalui latihan visual.",
     bullets: [
@@ -216,6 +226,7 @@ export const dashboardProducts = [
     category: "Worksheet",
     description: "Worksheet pengenalan data sederhana untuk anak TK.",
     image: "/dashboard/products/product-6.png",
+    downloadUrl: "",
     detailText:
       "Printable Worksheet Statistic membantu anak memahami pengelompokan, perbandingan sederhana, dan data visual.",
     bullets: [
@@ -238,6 +249,7 @@ export const dashboardProducts = [
     category: "Worksheet",
     description: "Worksheet pengenalan waktu untuk anak TK.",
     image: "/dashboard/products/product-7.png",
+    downloadUrl: "",
     detailText:
       "Printable Worksheet Time membantu anak mengenal waktu, urutan kegiatan, dan konsep jam secara sederhana.",
     bullets: [
@@ -260,6 +272,7 @@ export const dashboardProducts = [
     category: "Worksheet",
     description: "Worksheet pengenalan ukuran untuk anak TK.",
     image: "/dashboard/products/product-8.png",
+    downloadUrl: "",
     detailText:
       "Printable Worksheet Measurement membantu anak mengenal ukuran panjang, besar, kecil, dan perbandingan sederhana.",
     bullets: [
@@ -282,6 +295,7 @@ export const dashboardProducts = [
     category: "Buku",
     description: "Kenalkan bangun ruang dengan visual yang mudah dipahami.",
     image: "/dashboard/products/product-10.png",
+    downloadUrl: "",
     detailText:
       "Buku Ensiklopedia Bangun Ruang membantu anak mengenal bentuk ruang, ciri-ciri bangun, dan contoh benda di sekitar melalui penjelasan visual.",
     bullets: [
@@ -305,6 +319,7 @@ export const dashboardProducts = [
     category: "Buku",
     description: "Buka gerbang kecerdasan matematika anak dengan bilangan.",
     image: "/dashboard/products/product-3.png",
+    downloadUrl: "",
     detailText:
       "Buku Ensiklopedia Mengenal Bilangan membantu anak memahami angka, jumlah, dan konsep bilangan awal melalui gambar yang ramah anak.",
     bullets: [
@@ -328,6 +343,7 @@ export const dashboardProducts = [
     category: "Buku",
     description: "Belajar panjang dan perkalian dengan cara visual.",
     image: "/dashboard/products/product-4.png",
+    downloadUrl: "",
     detailText:
       "Buku ini membantu anak mengenal konsep panjang dan perkalian awal melalui ilustrasi dan aktivitas sederhana.",
     bullets: [
@@ -351,6 +367,7 @@ export const dashboardProducts = [
     category: "Buku Rasa Majalah",
     description: "Ajak anak mengenal luar angkasa dengan cara menyenangkan.",
     image: "/dashboard/products/product-12.png",
+    downloadUrl: "",
     detailText:
       "Terbang Ke Luar Angkasa mengajak anak mengenal planet, benda langit, dan imajinasi eksplorasi ruang angkasa.",
     bullets: [
@@ -374,6 +391,7 @@ export const dashboardProducts = [
     category: "Buku Rasa Majalah",
     description: "Intip kecanggihan teknologi lewat robot masa depan.",
     image: "/dashboard/products/product-12.png",
+    downloadUrl: "",
     detailText:
       "Penemuan Robot Masa Depan memperkenalkan anak pada teknologi, robot, dan ide masa depan melalui bacaan ringan.",
     bullets: [
@@ -397,6 +415,7 @@ export const dashboardProducts = [
     category: "Buku Rasa Majalah",
     description: "Wujudkan imajinasi arsitek cilik melalui bangun ruang.",
     image: "/dashboard/products/product-4.png",
+    downloadUrl: "",
     detailText:
       "Kreasi Bangun Ruang membantu anak mengenal bentuk ruang melalui aktivitas visual dan contoh benda di sekitar.",
     bullets: [
@@ -420,6 +439,7 @@ export const dashboardProducts = [
     category: "Buku Rasa Majalah",
     description: "Jelajahi keajaiban tubuh manusia dengan cara sederhana.",
     image: "/dashboard/products/product-6.png",
+    downloadUrl: "",
     detailText:
       "Ayo Mengenal Anatomi membantu anak mengenal bagian tubuh manusia melalui penjelasan ringan dan gambar menarik.",
     bullets: [
@@ -443,6 +463,7 @@ export const dashboardProducts = [
     category: "Buku Rasa Majalah",
     description: "Kenalkan perjalanan ibadah ke tanah suci kepada anak.",
     image: "/dashboard/products/product-5.png",
+    downloadUrl: "",
     detailText:
       "Ibadah Ke Tanah Suci membantu anak mengenal suasana, aktivitas, dan nilai ibadah melalui bacaan yang ramah anak.",
     bullets: [
@@ -466,6 +487,7 @@ export const dashboardProducts = [
     category: "Buku Rasa Majalah",
     description: "Ajak si kecil menjelajahi zaman prasejarah.",
     image: "/dashboard/products/product-9.png",
+    downloadUrl: "",
     detailText:
       "Petualangan Di Dunia Dinosaurus mengajak anak mengenal dinosaurus dan dunia prasejarah melalui bacaan visual.",
     bullets: [
@@ -489,6 +511,7 @@ export const dashboardProducts = [
     category: "Buku Rasa Majalah",
     description: "Keliling dunia jadi lebih seru dengan transportasi.",
     image: "/dashboard/products/product-8.png",
+    downloadUrl: "",
     detailText:
       "Jelajahi Dunia Dengan Transportasi membantu anak mengenal berbagai jenis transportasi dan fungsinya.",
     bullets: [
@@ -513,6 +536,7 @@ export const dashboardProducts = [
     category: "Cerita Bergambar Marica",
     description: "Bantu anak belajar memilih keputusan dengan bijak.",
     image: "/dashboard/products/product-7.png",
+    downloadUrl: "",
     detailText:
       "Memilih Keputusan Terbaik membantu anak memahami pilihan, akibat, dan kebiasaan berpikir sebelum bertindak.",
     bullets: [

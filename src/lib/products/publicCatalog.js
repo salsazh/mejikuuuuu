@@ -1,180 +1,209 @@
-import { dashboardProducts } from "@/data/dashboard/dashboardProducts";
+import {
+  dashboardProducts,
+  PRODUCTS_STORAGE_KEY,
+} from "@/data/dashboard/dashboardProducts";
 
-export const PUBLIC_PRODUCTS_API_URL =
-  process.env.NEXT_PUBLIC_PRODUCTS_API_URL || "";
+const ADMIN_API_URL = process.env.NEXT_PUBLIC_ADMIN_API_URL;
 
-const PRODUCT_STORAGE_KEYS = [
-  "mejiku_dashboard_products",
-  "mejiku_products",
-  "dashboardProducts",
-];
-
-export function getProductPrice(product) {
-  return product?.price ?? product?.harga ?? product?.normalPrice ?? "Gratis";
+function makeSlug(value) {
+  return String(value || "")
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, "dan")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
-export function getProductUnitPrice(product) {
-  if (!product) return 0;
+function formatRupiah(value) {
+  const number = Number(value || 0);
 
-  if (product.isFree === true) {
-    return 0;
-  }
+  if (number <= 0) return "Gratis";
 
-  if (typeof product.unitPrice === "number") {
-    return product.unitPrice;
-  }
-
-  if (typeof product.price === "number") {
-    return product.price;
-  }
-
-  const text = String(product.price || "").toLowerCase().trim();
-
-  if (text.includes("gratis") || text.includes("free")) {
-    return 0;
-  }
-
-  const numeric = Number(text.replace(/[^\d]/g, ""));
-
-  if (Number.isNaN(numeric)) {
-    return 0;
-  }
-
-  return numeric;
+  return `Rp${number.toLocaleString("id-ID")}`;
 }
 
-export function isFreeProduct(product) {
-  if (product?.isFree === true) {
-    return true;
+function normalizeImages(product) {
+  if (Array.isArray(product?.images) && product.images.length > 0) {
+    return product.images.filter(Boolean);
   }
 
-  const unitPrice = getProductUnitPrice(product);
-
-  if (unitPrice <= 0) {
-    return true;
+  if (product?.image) {
+    return [product.image];
   }
 
-  const price = getProductPrice(product);
-  const text = String(price).toLowerCase().trim();
-
-  return text.includes("gratis") || text.includes("free");
+  return ["/dashboard/products/product-1.png"];
 }
 
-export function normalizeProduct(product) {
+function normalizeAge(product) {
+  if (product?.age) return product.age;
+
+  const minAge = product?.ageMin || product?.minAge;
+  const maxAge = product?.ageMax || product?.maxAge;
+
+  if (minAge && maxAge) return `Usia ${minAge}-${maxAge} Tahun`;
+  if (minAge) return `Usia ${minAge}+ Tahun`;
+
+  return "Usia 4-8 Tahun";
+}
+
+function normalizePrice(product) {
+  if (product?.price) return product.price;
+
+  const unitPrice = Number(product?.unitPrice || product?.harga || 0);
+
+  return formatRupiah(unitPrice);
+}
+
+function normalizeProduct(product, index = 0) {
+  const title =
+    product?.title ||
+    product?.name ||
+    product?.productName ||
+    `Produk Mejiku ${index + 1}`;
+
   const slug =
     product?.slug ||
-    product?.id ||
-    String(product?.title || product?.name || "produk")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/(^-|-$)/g, "");
+    makeSlug(product?.detailName || product?.name || product?.title);
 
-  const image =
-    product?.image ||
-    product?.thumbnail ||
-    product?.cover ||
-    "/dashboard/products/product-2.png";
+  const unitPrice = Number(
+    product?.unitPrice ?? product?.harga ?? product?.priceNumber ?? 0
+  );
+
+  const price = normalizePrice({
+    ...product,
+    unitPrice,
+  });
+
+  const isFree =
+    product?.isFree === true ||
+    unitPrice === 0 ||
+    String(price).toLowerCase() === "gratis";
 
   return {
-    ...product,
-    slug,
-    title: product?.title || product?.name || "Produk Mejiku",
-    detailName: product?.detailName || product?.title || product?.name,
+    id: product?.id || slug || `product-${index + 1}`,
+    slug: slug || `product-${index + 1}`,
+    title,
+    detailName: product?.detailName || product?.name || title,
+    category: product?.category || product?.kategori || "Edugame",
+    tags: product?.tags || "",
+    age: normalizeAge(product),
+    price,
+    unitPrice,
+    originalPrice: Number(
+      product?.originalPrice || product?.hargaNormal || unitPrice
+    ),
+    isFree,
     description:
       product?.description ||
       product?.shortDescription ||
-      "Belajar jadi lebih seru dan menyenangkan!",
+      product?.deskripsi ||
+      "Produk edukasi Mejiku untuk mendukung aktivitas belajar anak.",
     detailText:
       product?.detailText ||
+      product?.longDescription ||
+      product?.detailDescription ||
       product?.description ||
-      "Produk pembelajaran Mejiku untuk mendukung proses belajar anak.",
-    image,
-    images:
-      product?.images && product.images.length > 0
-        ? product.images
-        : [image],
-    category: product?.category || product?.jenis || "Edugame",
-    age: product?.age || product?.usia || "Usia 4-8 Tahun",
-    price: getProductPrice(product),
-    unitPrice: getProductUnitPrice(product),
-    isFree: isFreeProduct(product),
+      product?.deskripsi ||
+      "Detail produk belum tersedia.",
+    bullets: Array.isArray(product?.bullets) ? product.bullets : [],
+    image:
+      product?.image ||
+      product?.thumbnail ||
+      product?.cover ||
+      "/dashboard/products/product-1.png",
+    images: normalizeImages(product),
+    downloadUrl: product?.downloadUrl || "",
+    stock: Number(product?.stock || 0),
+    sold: Number(product?.sold || product?.terjual || 0),
+    status: product?.status || "Tersedia",
+    color: product?.color || product?.themeColor || "#009EFF",
+    createdAt: product?.createdAt || "",
+    updatedAt: product?.updatedAt || "",
   };
 }
 
-function getLocalStorageProducts() {
-  if (typeof window === "undefined") return [];
-
-  for (const key of PRODUCT_STORAGE_KEYS) {
-    try {
-      const raw = localStorage.getItem(key);
-
-      if (!raw) continue;
-
-      const parsed = JSON.parse(raw);
-
-      if (Array.isArray(parsed)) {
-        return parsed;
-      }
-
-      if (Array.isArray(parsed?.data)) {
-        return parsed.data;
-      }
-
-      if (Array.isArray(parsed?.products)) {
-        return parsed.products;
-      }
-    } catch (error) {
-      console.warn(`Gagal membaca localStorage ${key}`, error);
-    }
+function readLocalProducts() {
+  if (typeof window === "undefined") {
+    return dashboardProducts.map(normalizeProduct);
   }
 
-  return [];
+  try {
+    const saved = localStorage.getItem(PRODUCTS_STORAGE_KEY);
+
+    if (!saved) {
+      return dashboardProducts.map(normalizeProduct);
+    }
+
+    const parsed = JSON.parse(saved);
+
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      return dashboardProducts.map(normalizeProduct);
+    }
+
+    return parsed.map(normalizeProduct);
+  } catch {
+    return dashboardProducts.map(normalizeProduct);
+  }
+}
+
+async function readBackendProducts() {
+  if (!ADMIN_API_URL) return null;
+
+  try {
+    const response = await fetch(`${ADMIN_API_URL}/products`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      cache: "no-store",
+    });
+
+    if (!response.ok) throw new Error("Gagal mengambil produk");
+
+    const result = await response.json();
+    const data = result?.data || result?.products || result;
+
+    if (!Array.isArray(data)) return null;
+
+    return data.map(normalizeProduct);
+  } catch {
+    return null;
+  }
 }
 
 export async function loadCatalogProducts() {
-  if (PUBLIC_PRODUCTS_API_URL) {
-    try {
-      const response = await fetch(PUBLIC_PRODUCTS_API_URL, {
-        method: "GET",
-        headers: {
-          Accept: "application/json",
-        },
-        cache: "no-store",
-      });
+  const backendProducts = await readBackendProducts();
 
-      if (response.ok) {
-        const result = await response.json();
-
-        if (Array.isArray(result)) {
-          return result.map(normalizeProduct);
-        }
-
-        if (Array.isArray(result?.data)) {
-          return result.data.map(normalizeProduct);
-        }
-
-        if (Array.isArray(result?.products)) {
-          return result.products.map(normalizeProduct);
-        }
-      }
-    } catch (error) {
-      console.warn("Gagal mengambil produk dari backend", error);
-    }
+  if (backendProducts && backendProducts.length > 0) {
+    return backendProducts;
   }
 
-  const localProducts = getLocalStorageProducts();
-
-  if (localProducts.length > 0) {
-    return localProducts.map(normalizeProduct);
-  }
-
-  return dashboardProducts.map(normalizeProduct);
+  return readLocalProducts();
 }
 
-export function getFreeProducts(products) {
-  return products.filter(isFreeProduct);
+export function getCatalogProducts(products = []) {
+  return products
+    .map(normalizeProduct)
+    .filter((product) => {
+      const status = String(product.status || "").toLowerCase();
+
+      return (
+        !status.includes("hapus") &&
+        !status.includes("deleted") &&
+        !status.includes("draft") &&
+        !status.includes("arsip")
+      );
+    });
 }
 
-export function findProductBySlug(products, slug) {
-  return products.find((item) => item.slug === slug);
+export function getFreeProducts(products = []) {
+  return getCatalogProducts(products).filter((product) => product.isFree);
+}
+
+export function findProductBySlug(products = [], slug) {
+  return getCatalogProducts(products).find((product) => product.slug === slug);
+}
+
+export function getProductDetailLoginHref(slug) {
+  return `/login?next=${encodeURIComponent(`/dashboard/katalog/${slug}`)}`;
 }

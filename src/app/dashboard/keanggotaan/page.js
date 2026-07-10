@@ -9,6 +9,7 @@ import DashboardTopbar from "@/components/layout/DashboardTopbar";
 import KeanggotaanCardDigital from "@/components/dashboard/keanggotaan/CardDigital";
 import KeanggotaanStats from "@/components/dashboard/keanggotaan/Stats";
 import KeanggotaanProgress from "@/components/dashboard/keanggotaan/Progress";
+import KeanggotaanClaimCode from "@/components/dashboard/keanggotaan/ClaimCode";
 import KeanggotaanBenefit from "@/components/dashboard/keanggotaan/Benefit";
 import KeanggotaanRiwayat from "@/components/dashboard/keanggotaan/Riwayat";
 
@@ -83,9 +84,15 @@ export default function KeanggotaanPage() {
 
           <div className="space-y-4 sm:space-y-6">
             <KeanggotaanCardDigital user={user} />
+
             <KeanggotaanStats user={user} />
+
             <KeanggotaanProgress user={user} />
+
+            <KeanggotaanClaimCode user={user} />
+
             <KeanggotaanBenefit user={user} />
+
             <KeanggotaanRiwayat user={user} />
           </div>
         </div>

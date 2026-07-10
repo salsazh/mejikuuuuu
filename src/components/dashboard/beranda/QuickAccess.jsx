@@ -4,13 +4,13 @@ const items = [
   {
     title: "Cari Kado Tepat",
     icon: "/dashboard/icons/search.png",
-    href: "/dashboard/recommendation",
+    href: "/dashboard/cari-kado",
     bg: "bg-[#FFB37A]",
   },
   {
     title: "Print & Play",
     icon: "/dashboard/icons/print.png",
-    href: "/dashboard/print-play",
+    href: "/dashboard/katalog",
     bg: "bg-[#7CC8FF]",
   },
   {
@@ -22,13 +22,13 @@ const items = [
   {
     title: "Riwayat Token",
     icon: "/dashboard/icons/token.png",
-    href: "/dashboard/history",
+    href: "/dashboard/keanggotaan",
     bg: "bg-[#FFE26B]",
   },
   {
     title: "Katalog Produk",
     icon: "/dashboard/icons/katalog.png",
-    href: "/dashboard/catalog",
+    href: "/dashboard/katalog",
     bg: "bg-[#FF9F6E]",
   },
   {
@@ -46,31 +46,27 @@ export default function QuickAccess() {
 
   return (
     <section className="rounded-[24px] border border-[#EEF2F6] bg-white p-5 shadow-sm sm:p-6">
-
       <h3 className="mb-5 text-[18px] font-black text-[#173B75]">
         Akses Cepat
       </h3>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-
         {items.map((item) => (
           <button
             key={item.title}
             onClick={() => goTo(item.href)}
             className="rounded-2xl border border-[#E5E7EB] bg-white p-4 text-center transition hover:-translate-y-1 hover:shadow-md active:scale-[0.98]"
           >
-
-            {/* ICON */}
             <span
               className={`mx-auto flex h-12 w-12 items-center justify-center rounded-full ${item.bg}`}
             >
               <img
                 src={item.icon}
+                alt={item.title}
                 className="h-6 w-6 brightness-200 contrast-125"
               />
             </span>
 
-            {/* 🔥 TITLE FIX: 1 BARIS + FONT LEBIH KECIL */}
             <p
               className="
                 mt-3
@@ -84,10 +80,8 @@ export default function QuickAccess() {
             >
               {item.title}
             </p>
-
           </button>
         ))}
-
       </div>
     </section>
   );

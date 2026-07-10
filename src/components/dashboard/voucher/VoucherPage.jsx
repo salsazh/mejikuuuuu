@@ -3,13 +3,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useProfile } from "@/app/hook/useProfile";
+
 import DashboardSidebar from "@/components/layout/DashboardSidebar";
 import DashboardTopbar from "@/components/layout/DashboardTopbar";
+
 import {
   voucherCategories,
   voucherStatusTabs,
 } from "@/data/dashboard/vouchers";
-import { loadVouchers } from "@/lib/commerce/voucherStorage";
+
+import {
+  loadVouchers,
+  saveSelectedCheckoutVoucher,
+} from "@/lib/commerce/voucherStorage";
 
 const ORANGE = "#FF7900";
 const BLUE = "#10A7F7";
@@ -42,7 +48,12 @@ function splitVoucherTitle(voucher) {
   const highlight = voucher.highlight || "Voucher";
   const title = voucher.title || "Voucher Baru";
 
-  if (!title.includes(highlight)) return { highlight, titleText: title };
+  if (!title.includes(highlight)) {
+    return {
+      highlight,
+      titleText: title,
+    };
+  }
 
   return {
     highlight,
@@ -53,26 +64,20 @@ function splitVoucherTitle(voucher) {
 function PngIcon({
   name = "icon-coupon.png",
   alt = "Icon",
-  className = "h-8 w-8",
-  wrapperClassName = "",
+  className = "h-5 w-5",
 }) {
   const [src, setSrc] = useState(`${ICON_BASE}/${name}`);
-  const [isHidden, setIsHidden] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
-  if (isHidden) {
-    return (
-      <span
-        aria-hidden="true"
-        className={`inline-block ${className} ${wrapperClassName}`}
-      />
-    );
+  if (hidden) {
+    return <span aria-hidden="true" className={`inline-block ${className}`} />;
   }
 
   return (
     <img
       src={src}
       alt={alt}
-      className={`${className} ${wrapperClassName}`}
+      className={className}
       draggable={false}
       loading="lazy"
       onError={() => {
@@ -81,7 +86,7 @@ function PngIcon({
         if (src !== backup) {
           setSrc(backup);
         } else {
-          setIsHidden(true);
+          setHidden(true);
         }
       }}
     />
@@ -96,13 +101,22 @@ function copyVoucherCode(code, setCopiedCode) {
   }
 
   setCopiedCode(code);
-  window.setTimeout(() => setCopiedCode(""), 1200);
+
+  window.setTimeout(() => {
+    setCopiedCode("");
+  }, 1200);
 }
 
 function CategoryFilter({ activeCategory, setActiveCategory }) {
   return (
-    <div className="mb-5 w-full overflow-x-auto overflow-y-hidden pb-1 sm:mb-7">
-      <div className="flex w-max flex-nowrap items-center gap-3 sm:gap-4">
+    <div
+      className="
+        mb-4 w-full overflow-x-auto overflow-y-hidden pb-2 pr-4
+        [-ms-overflow-style:none] [scrollbar-width:none]
+        [&::-webkit-scrollbar]:hidden
+      "
+    >
+      <div className="flex w-max flex-nowrap items-center gap-2 sm:gap-2.5 lg:gap-3">
         {voucherCategories.map((category) => {
           const isActive = activeCategory === category.value;
 
@@ -111,14 +125,19 @@ function CategoryFilter({ activeCategory, setActiveCategory }) {
               key={category.value}
               type="button"
               onClick={() => setActiveCategory(category.value)}
-              className="flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-5 text-[12px] font-extrabold leading-none transition duration-200 active:scale-[0.98] sm:h-10 sm:px-7 sm:text-[14px] lg:h-11 lg:text-[15px]"
+              className="
+                flex h-9 shrink-0 items-center justify-center whitespace-nowrap
+                rounded-full px-4 text-[11px] font-black transition active:scale-[0.98]
+                sm:h-10 sm:px-5 sm:text-[12px]
+                lg:h-10 lg:px-6 lg:text-[13px]
+              "
               style={{
                 background: isActive ? BLUE : "#FFFFFF",
                 border: `1.5px solid ${isActive ? BLUE : "#E1E8F2"}`,
                 color: isActive ? "#FFFFFF" : "#66758F",
                 boxShadow: isActive
-                  ? "0 12px 25px rgba(16, 167, 247, 0.18)"
-                  : "none",
+                  ? "0 10px 22px rgba(16, 167, 247, 0.16)"
+                  : "0 4px 10px rgba(15, 23, 42, 0.03)",
               }}
             >
               {category.label}
@@ -133,27 +152,44 @@ function CategoryFilter({ activeCategory, setActiveCategory }) {
 function SummaryCard({ iconName, amount, label, color }) {
   return (
     <div
-      className="flex h-[118px] flex-col items-center justify-center rounded-[16px] bg-white px-2 text-center sm:h-[148px] sm:rounded-[20px] lg:h-[162px]"
+      className="
+        flex min-h-[78px] flex-col items-center justify-center
+        rounded-[14px] bg-white px-2 py-3 text-center
+        sm:min-h-[90px] sm:rounded-[16px] sm:py-4
+        lg:min-h-[98px] lg:rounded-[17px]
+      "
       style={{
         border: "1.5px solid #D8DEE8",
-        boxShadow: "0 12px 26px rgba(15, 23, 42, 0.025)",
+        boxShadow: "0 8px 18px rgba(15, 23, 42, 0.025)",
       }}
     >
       <PngIcon
         name={iconName}
         alt={label}
-        className="h-8 w-8 object-contain sm:h-11 sm:w-11 lg:h-12 lg:w-12"
+        className="
+          h-4 w-4 object-contain
+          sm:h-[18px] sm:w-[18px]
+          lg:h-5 lg:w-5
+        "
       />
 
       <p
-        className="mt-2 text-[28px] font-black leading-none sm:text-[34px] lg:text-[38px]"
+        className="
+          mt-3 text-[19px] font-black leading-none
+          sm:mt-3.5 sm:text-[24px]
+          lg:mt-4 lg:text-[28px]
+        "
         style={{ color }}
       >
         {amount}
       </p>
 
       <p
-        className="mt-2 text-[12px] font-bold leading-tight sm:text-[14px] lg:text-[15px]"
+        className="
+          mt-1.5 text-[9.5px] font-bold leading-tight
+          sm:text-[11px]
+          lg:text-[12px]
+        "
         style={{ color: SOFT_TEXT }}
       >
         {label}
@@ -164,11 +200,11 @@ function SummaryCard({ iconName, amount, label, color }) {
 
 function SummaryCards({ counts }) {
   return (
-    <section className="mb-4 grid grid-cols-3 gap-2.5 sm:mb-5 sm:gap-5 lg:gap-6">
+    <section className="mb-4 grid grid-cols-3 gap-2 sm:gap-3 lg:gap-4">
       <SummaryCard
         iconName={summaryIconMap.active}
         amount={counts.active}
-        label="Voucher Aktif"
+        label="Aktif"
         color={ORANGE}
       />
 
@@ -191,10 +227,7 @@ function SummaryCards({ counts }) {
 
 function StatusTabs({ activeStatus, setActiveStatus, counts }) {
   return (
-    <div
-      className="grid grid-cols-3"
-      style={{ borderBottom: "1px solid #EDF1F5" }}
-    >
+    <div className="grid grid-cols-3 border-b border-[#EDF1F5]">
       {voucherStatusTabs.map((tab) => {
         const isActive = activeStatus === tab.value;
 
@@ -203,20 +236,35 @@ function StatusTabs({ activeStatus, setActiveStatus, counts }) {
             key={tab.value}
             type="button"
             onClick={() => setActiveStatus(tab.value)}
-            className="relative flex h-[54px] items-center justify-center gap-1.5 text-[13px] font-black sm:h-[66px] sm:gap-2 sm:text-[17px] lg:h-[74px] lg:text-[20px]"
-            style={{ color: isActive ? ORANGE : "#6B7280" }}
+            className="
+              relative flex h-[42px] items-center justify-center gap-1
+              text-[10.5px] font-black
+              sm:h-[50px] sm:text-[12px]
+              lg:h-[54px] lg:text-[14px]
+            "
+            style={{
+              color: isActive ? ORANGE : "#6B7280",
+            }}
           >
-            <span>{tab.label}</span>
-            <span style={{ color: isActive ? ORANGE : "#A8B0BE" }}>
+            <span className="truncate">{tab.label}</span>
+
+            <span
+              className="shrink-0"
+              style={{
+                color: isActive ? ORANGE : "#A8B0BE",
+              }}
+            >
               {counts[tab.value]}
             </span>
 
-            {isActive && (
+            {isActive ? (
               <span
-                className="absolute bottom-[-1px] left-0 h-[3px] w-full sm:h-1"
-                style={{ background: ORANGE }}
+                className="absolute bottom-[-1px] left-0 h-[3px] w-full"
+                style={{
+                  background: ORANGE,
+                }}
               />
-            )}
+            ) : null}
           </button>
         );
       })}
@@ -224,93 +272,133 @@ function StatusTabs({ activeStatus, setActiveStatus, counts }) {
   );
 }
 
-function ActiveVoucherCard({ voucher, copiedCode, setCopiedCode }) {
+function ActiveVoucherCard({
+  voucher,
+  copiedCode,
+  setCopiedCode,
+  onUseVoucher,
+}) {
   const { highlight, titleText } = splitVoucherTitle(voucher);
 
   return (
     <article
-      className="relative flex min-h-[112px] flex-col gap-3 rounded-[18px] bg-white px-4 py-4 sm:min-h-[116px] sm:flex-row sm:items-center sm:gap-5 sm:px-6 lg:px-7"
+      className="
+        relative flex flex-col gap-3 rounded-[16px] bg-white
+        px-3.5 py-4
+        sm:flex-row sm:items-center sm:gap-4 sm:rounded-[18px] sm:px-5
+      "
       style={{
-        border: voucher.endingSoon ? "2px solid #FF858C" : "1px solid #EEF2F6",
+        border: voucher.endingSoon ? "1.5px solid #FF858C" : "1px solid #EEF2F6",
         boxShadow: voucher.endingSoon
-          ? "0 10px 28px rgba(255, 133, 140, 0.12)"
-          : "0 10px 28px rgba(15, 23, 42, 0.035)",
+          ? "0 10px 24px rgba(255, 133, 140, 0.12)"
+          : "0 10px 24px rgba(15, 23, 42, 0.035)",
       }}
     >
       <span
-        className="absolute bottom-5 left-0 top-5 w-[6px] rounded-r-full"
-        style={{ backgroundColor: voucher.accentColor || ORANGE }}
+        className="absolute bottom-5 left-0 top-5 w-[4px] rounded-r-full"
+        style={{
+          backgroundColor: voucher.accentColor || ORANGE,
+        }}
       />
 
-      <div className="flex min-w-0 flex-1 items-center gap-4 pl-2 sm:gap-5 sm:pl-4">
+      <div className="flex min-w-0 flex-1 items-center gap-3 pl-2 sm:pl-3">
         <div
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full sm:h-[70px] sm:w-[70px] lg:h-[76px] lg:w-[76px]"
-          style={{ backgroundColor: voucher.accentColor || ORANGE }}
+          className="
+            flex h-10 w-10 shrink-0 items-center justify-center rounded-full
+            sm:h-12 sm:w-12
+            lg:h-13 lg:w-13
+          "
+          style={{
+            backgroundColor: voucher.accentColor || ORANGE,
+          }}
         >
           <PngIcon
             name={voucher.iconName}
             alt={voucher.title}
-            className="h-9 w-9 object-contain sm:h-11 sm:w-11"
+            className="
+              h-5 w-5 object-contain
+              sm:h-6 sm:w-6
+              lg:h-7 lg:w-7
+            "
           />
         </div>
 
         <div className="min-w-0 flex-1">
           <h3
-            className="line-clamp-2 text-[14px] font-extrabold leading-snug sm:text-[16px] lg:text-[18px]"
-            style={{ color: "#3E4B5F" }}
+            className="
+              line-clamp-2 text-[13px] font-black leading-snug
+              sm:text-[15px]
+              lg:text-[16px]
+            "
+            style={{
+              color: "#3E4B5F",
+            }}
           >
             <span
               className="font-black"
-              style={{ color: voucher.accentColor || ORANGE }}
+              style={{
+                color: voucher.accentColor || ORANGE,
+              }}
             >
               {highlight}
             </span>{" "}
             {titleText}
           </h3>
 
-          <p
-            className="mt-1 text-[11px] font-bold sm:text-[12.5px] lg:text-[13.5px]"
-            style={{ color: "#7C8798" }}
-          >
+          <p className="mt-1 text-[10.5px] font-semibold leading-relaxed text-[#7C8798] sm:text-[12px]">
             {voucher.description}
           </p>
 
-          <div
-            className="mt-1 flex flex-wrap items-center gap-1 text-[11px] font-black sm:text-[12px] lg:text-[12.5px]"
-            style={{ color: voucher.endingSoon ? "#F04444" : "#8A94A6" }}
+          <p
+            className="mt-1 text-[10.5px] font-black sm:text-[12px]"
+            style={{
+              color: voucher.endingSoon ? "#F04444" : "#8A94A6",
+            }}
           >
-            <span>◷</span>
-            <span>
-              {voucher.endingSoon
-                ? `Berakhir ${voucher.validUntil}!`
-                : `Berlaku hingga ${voucher.validUntil}`}
-            </span>
-          </div>
+            Berlaku hingga {voucher.validUntil}
+          </p>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center justify-between gap-3 pl-16 sm:w-[162px] sm:flex-col sm:items-end sm:justify-center sm:pl-0 lg:w-[185px]">
+      <div
+        className="
+          flex shrink-0 items-center justify-between gap-2 pl-12
+          sm:w-[176px] sm:flex-col sm:items-end sm:justify-center sm:pl-0
+        "
+      >
         <button
           type="button"
           onClick={() => copyVoucherCode(voucher.code, setCopiedCode)}
-          className="flex h-9 items-center justify-center gap-2 rounded-[9px] bg-white px-3 text-[10px] font-black transition hover:bg-[#FFF7EF] active:scale-[0.97] sm:h-10 sm:px-4 sm:text-[12px]"
-          style={{ border: "1px solid #D7DDE8", color: "#111827" }}
+          className="
+            flex h-8 items-center justify-center gap-1.5 rounded-[9px]
+            bg-white px-2.5 text-[9.5px] font-black transition active:scale-[0.97]
+            sm:h-9 sm:px-3 sm:text-[10.5px]
+          "
+          style={{
+            border: "1px solid #D7DDE8",
+            color: "#111827",
+          }}
         >
           <span>{copiedCode === voucher.code ? "TERSALIN" : voucher.code}</span>
 
           <PngIcon
             name="icon-copy.png"
             alt="Salin kode"
-            className="h-4 w-4 object-contain"
+            className="h-3 w-3 object-contain sm:h-3.5 sm:w-3.5"
           />
         </button>
 
-        <span
-          className="text-[10px] font-bold sm:text-[12px]"
-          style={{ color: "#9CA3AF" }}
+        <button
+          type="button"
+          onClick={() => onUseVoucher(voucher)}
+          className="
+            h-8 rounded-full bg-[#009EFF] px-3 text-[10.5px]
+            font-black text-white transition active:scale-[0.97]
+            sm:h-9 sm:px-4 sm:text-[11px]
+          "
         >
-          {voucher.source}
-        </span>
+          Pakai
+        </button>
       </div>
     </article>
   );
@@ -319,48 +407,47 @@ function ActiveVoucherCard({ voucher, copiedCode, setCopiedCode }) {
 function UsedVoucherCard({ voucher }) {
   return (
     <article
-      className="flex min-h-[132px] items-center rounded-[22px] bg-white px-5 py-5 sm:min-h-[155px] sm:px-7 lg:min-h-[164px] lg:px-8"
-      style={{
-        border: "1px solid #EEF2F6",
-        boxShadow: "0 12px 30px rgba(15, 23, 42, 0.055)",
-      }}
+      className="
+        flex items-center gap-3 rounded-[16px] border border-[#EEF2F6]
+        bg-white px-3.5 py-4 shadow-sm
+        sm:gap-4 sm:rounded-[18px] sm:px-5
+      "
     >
-      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#F2F4F7] sm:h-[88px] sm:w-[88px] lg:h-[96px] lg:w-[96px]">
+      <div
+        className="
+          flex h-10 w-10 shrink-0 items-center justify-center rounded-full
+          bg-[#F2F4F7]
+          sm:h-12 sm:w-12
+          lg:h-14 lg:w-14
+        "
+      >
         <PngIcon
           name={voucher.iconName}
           alt={voucher.title}
-          className="h-11 w-11 object-contain sm:h-14 sm:w-14 lg:h-16 lg:w-16"
+          className="
+            h-5 w-5 object-contain
+            sm:h-6 sm:w-6
+            lg:h-7 lg:w-7
+          "
         />
       </div>
 
-      <div className="ml-4 min-w-0 flex-1 sm:ml-7 lg:ml-8">
-        <h3
-          className="line-clamp-2 text-[18px] font-black leading-tight sm:text-[27px] lg:text-[32px]"
-          style={{ color: "#111827" }}
-        >
+      <div className="min-w-0 flex-1">
+        <h3 className="line-clamp-2 text-[13px] font-black leading-tight text-[#111827] sm:text-[15px] lg:text-[16px]">
           {voucher.title}
         </h3>
 
-        <p
-          className="mt-2 text-[13px] font-semibold sm:text-[20px] lg:text-[23px]"
-          style={{ color: "#9CA3AF" }}
-        >
-          Digunakan pada {voucher.usedDate}
+        <p className="mt-1 text-[10.5px] font-semibold text-[#9CA3AF] sm:text-[12px]">
+          Digunakan pada {voucher.usedDate || "-"}
         </p>
       </div>
 
-      <div className="ml-3 shrink-0 text-right sm:ml-5">
-        <p
-          className="text-[13px] font-semibold sm:text-[20px] lg:text-[22px]"
-          style={{ color: "#9CA3AF" }}
-        >
+      <div className="shrink-0 text-right">
+        <p className="text-[10px] font-semibold text-[#9CA3AF] sm:text-[11px]">
           Hemat
         </p>
 
-        <p
-          className="mt-1 text-[16px] font-black sm:text-[27px] lg:text-[32px]"
-          style={{ color: "#35CB89" }}
-        >
+        <p className="text-[12px] font-black text-[#35CB89] sm:text-[14px] lg:text-[15px]">
           {rupiah(voucher.savings)}
         </p>
       </div>
@@ -371,44 +458,51 @@ function UsedVoucherCard({ voucher }) {
 function ExpiredVoucherCard({ voucher }) {
   return (
     <article
-      className="flex min-h-[132px] items-center rounded-[22px] bg-white px-5 py-5 opacity-55 sm:min-h-[155px] sm:px-7 lg:min-h-[164px] lg:px-8"
-      style={{
-        border: "1px solid #EEF2F6",
-        boxShadow: "0 12px 30px rgba(15, 23, 42, 0.045)",
-      }}
+      className="
+        flex items-center gap-3 rounded-[16px] border border-[#EEF2F6]
+        bg-white px-3.5 py-4 opacity-60 shadow-sm
+        sm:gap-4 sm:rounded-[18px] sm:px-5
+      "
     >
-      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[#F2F4F7] sm:h-[88px] sm:w-[88px] lg:h-[96px] lg:w-[96px]">
+      <div
+        className="
+          flex h-10 w-10 shrink-0 items-center justify-center rounded-full
+          bg-[#F2F4F7]
+          sm:h-12 sm:w-12
+          lg:h-14 lg:w-14
+        "
+      >
         <PngIcon
           name={voucher.iconName}
           alt={voucher.title}
-          className="h-11 w-11 object-contain sm:h-14 sm:w-14 lg:h-16 lg:w-16"
+          className="
+            h-5 w-5 object-contain
+            sm:h-6 sm:w-6
+            lg:h-7 lg:w-7
+          "
         />
       </div>
 
-      <div className="ml-4 min-w-0 flex-1 sm:ml-7 lg:ml-8">
-        <h3
-          className="line-clamp-2 text-[18px] font-black leading-tight sm:text-[27px] lg:text-[32px]"
-          style={{ color: "#667085" }}
-        >
+      <div className="min-w-0 flex-1">
+        <h3 className="line-clamp-2 text-[13px] font-black leading-tight text-[#667085] sm:text-[15px] lg:text-[16px]">
           {voucher.title}
         </h3>
 
-        <p
-          className="mt-2 text-[13px] font-semibold sm:text-[20px] lg:text-[23px]"
-          style={{ color: "#AAB2C0" }}
-        >
+        <p className="mt-1 text-[10.5px] font-semibold text-[#AAB2C0] sm:text-[12px]">
           Kadaluarsa: {voucher.expiredDate || voucher.validUntil}
         </p>
       </div>
 
-      <div className="ml-3 hidden shrink-0 sm:block">
-        <span
-          className="rounded-full px-7 py-3 text-[16px] font-black lg:px-9 lg:py-4 lg:text-[22px]"
-          style={{ background: "#F2F4F7", color: "#98A2B3" }}
-        >
-          Kadaluarsa
-        </span>
-      </div>
+      <span
+        className="
+          hidden shrink-0 rounded-full bg-[#F2F4F7]
+          px-3 py-1.5 text-[10.5px] font-black text-[#98A2B3]
+          sm:inline-flex
+          lg:px-4 lg:text-[11px]
+        "
+      >
+        Kadaluarsa
+      </span>
     </article>
   );
 }
@@ -422,34 +516,42 @@ function EmptyState({ status }) {
 
   return (
     <div
-      className="flex min-h-[210px] flex-col items-center justify-center rounded-[22px] bg-white px-5 text-center"
-      style={{ border: "1.5px dashed #E5E7EB" }}
+      className="
+        flex min-h-[170px] flex-col items-center justify-center
+        rounded-[18px] border border-dashed border-[#E5E7EB]
+        bg-white px-5 text-center
+      "
     >
       <PngIcon
         name="icon-title-voucher.png"
         alt="Voucher kosong"
-        className="mb-3 h-14 w-14 object-contain opacity-75"
+        className="mb-3 h-9 w-9 object-contain opacity-75 sm:h-11 sm:w-11"
       />
 
-      <p className="text-[15px] font-black" style={{ color: "#111827" }}>
+      <p className="text-[14px] font-black text-[#111827] sm:text-[15px]">
         Voucher kosong
       </p>
 
-      <p
-        className="mt-1 text-[13px] font-semibold"
-        style={{ color: SOFT_TEXT }}
-      >
+      <p className="mt-1 text-[12px] font-semibold text-[#9AA4B5] sm:text-[13px]">
         {message[status] || message.active}
       </p>
     </div>
   );
 }
 
-function VoucherList({ vouchers, status, copiedCode, setCopiedCode }) {
-  if (!vouchers.length) return <EmptyState status={status} />;
+function VoucherList({
+  vouchers,
+  status,
+  copiedCode,
+  setCopiedCode,
+  onUseVoucher,
+}) {
+  if (!vouchers.length) {
+    return <EmptyState status={status} />;
+  }
 
   return (
-    <div className="space-y-4 sm:space-y-5 lg:space-y-6">
+    <div className="space-y-3 sm:space-y-4">
       {vouchers.map((voucher) => {
         if (status === "used") {
           return <UsedVoucherCard key={voucher.id} voucher={voucher} />;
@@ -465,6 +567,7 @@ function VoucherList({ vouchers, status, copiedCode, setCopiedCode }) {
             voucher={voucher}
             copiedCode={copiedCode}
             setCopiedCode={setCopiedCode}
+            onUseVoucher={onUseVoucher}
           />
         );
       })}
@@ -479,14 +582,15 @@ function VoucherPanel({
   vouchers,
   copiedCode,
   setCopiedCode,
+  onUseVoucher,
 }) {
   return (
     <section
-      className="overflow-hidden rounded-[18px] bg-white sm:rounded-[22px] lg:rounded-[26px]"
-      style={{
-        border: "1.5px solid #D9DEE8",
-        boxShadow: "0 15px 36px rgba(15, 23, 42, 0.035)",
-      }}
+      className="
+        overflow-hidden rounded-[18px] border border-[#D9DEE8]
+        bg-white shadow-[0_15px_34px_rgba(15,23,42,0.03)]
+        sm:rounded-[20px]
+      "
     >
       <StatusTabs
         activeStatus={activeStatus}
@@ -494,12 +598,13 @@ function VoucherPanel({
         counts={counts}
       />
 
-      <div className="p-3 sm:p-5 lg:p-7">
+      <div className="p-3 sm:p-5">
         <VoucherList
           vouchers={vouchers}
           status={activeStatus}
           copiedCode={copiedCode}
           setCopiedCode={setCopiedCode}
+          onUseVoucher={onUseVoucher}
         />
       </div>
     </section>
@@ -511,44 +616,52 @@ function VoucherRewardBanner() {
 
   return (
     <section
-      className="mt-5 flex items-center gap-3 rounded-[18px] px-4 py-4 sm:mt-7 sm:gap-4 sm:rounded-[22px] sm:px-6 sm:py-5 lg:gap-5 lg:px-8"
+      className="
+        mt-5 flex items-center gap-3 rounded-[18px]
+        px-4 py-4
+        sm:mt-6 sm:gap-4 sm:rounded-[22px] sm:px-5 sm:py-5
+      "
       style={{
         background: "#FFF0DE",
         boxShadow: "0 12px 30px rgba(248, 112, 24, 0.08)",
       }}
     >
       <div
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full sm:h-12 sm:w-12 lg:h-14 lg:w-14"
-        style={{ background: ORANGE }}
+        className="
+          flex h-9 w-9 shrink-0 items-center justify-center rounded-full
+          sm:h-11 sm:w-11
+        "
+        style={{
+          background: ORANGE,
+        }}
       >
         <PngIcon
           name="icon-tag.png"
           alt="Voucher"
-          className="h-6 w-6 object-contain sm:h-7 sm:w-7 lg:h-8 lg:w-8"
+          className="h-5 w-5 object-contain sm:h-6 sm:w-6"
         />
       </div>
 
       <div className="min-w-0 flex-1">
-        <h2
-          className="text-[14px] font-black leading-tight sm:text-[20px] lg:text-[23px]"
-          style={{ color: "#111827" }}
-        >
+        <h2 className="text-[13px] font-black leading-tight text-[#111827] sm:text-[18px]">
           Ingin lebih banyak voucher?
         </h2>
 
-        <p
-          className="mt-1 text-[11px] font-semibold leading-snug sm:text-[14px] lg:text-[16px]"
-          style={{ color: "#A5AFBF" }}
-        >
-          Kumpulkan bintang dari pembelian & aktivitas, lalu tukar di halaman
+        <p className="mt-1 text-[10.5px] font-semibold leading-snug text-[#A5AFBF] sm:text-[13px]">
+          Kumpulkan bintang dari pembelian dan aktivitas, lalu tukar di halaman
           Reward.
         </p>
       </div>
 
       <button
         type="button"
-        onClick={() => router.push("/dashboard/rewards")}
-        className="flex h-9 shrink-0 items-center gap-1 rounded-full px-3 text-[10px] font-black text-white transition hover:brightness-105 active:scale-[0.98] sm:h-11 sm:gap-2 sm:px-5 sm:text-[13px] lg:h-12 lg:px-7 lg:text-[14px]"
+        onClick={() => router.push("/dashboard/reward")}
+        className="
+          flex h-8 shrink-0 items-center gap-1 rounded-full px-3
+          text-[10px] font-black text-white transition
+          hover:brightness-105 active:scale-[0.98]
+          sm:h-10 sm:px-4 sm:text-[12px]
+        "
         style={{
           background: ORANGE,
           boxShadow: "0 12px 24px rgba(255, 121, 0, 0.22)",
@@ -556,7 +669,7 @@ function VoucherRewardBanner() {
       >
         <span className="hidden sm:inline">Tukar Bintang</span>
         <span className="sm:hidden">Tukar</span>
-        <span className="text-[16px] sm:text-[19px] lg:text-[20px]">›</span>
+        <span className="text-[15px] sm:text-[17px]">›</span>
       </button>
     </section>
   );
@@ -568,6 +681,7 @@ export default function VoucherPage() {
   const [activeStatus, setActiveStatus] = useState("active");
   const [vouchers, setVouchers] = useState([]);
   const [copiedCode, setCopiedCode] = useState("");
+  const [toast, setToast] = useState("");
 
   const profileResult = useProfile();
   const user = getProfileUser(profileResult);
@@ -576,7 +690,9 @@ export default function VoucherPage() {
     let mounted = true;
 
     loadVouchers().then((items) => {
-      if (mounted) setVouchers(items);
+      if (mounted) {
+        setVouchers(Array.isArray(items) ? items : []);
+      }
     });
 
     return () => {
@@ -603,45 +719,70 @@ export default function VoucherPage() {
     [categoryVouchers]
   );
 
-  const visibleVouchers = useMemo(
-    () => categoryVouchers.filter((voucher) => voucher.status === activeStatus),
-    [activeStatus, categoryVouchers]
-  );
+  const visibleVouchers = useMemo(() => {
+    return categoryVouchers.filter(
+      (voucher) => voucher.status === activeStatus
+    );
+  }, [activeStatus, categoryVouchers]);
+
+  const handleUseVoucher = (voucher) => {
+    saveSelectedCheckoutVoucher(voucher);
+
+    setToast("Voucher berhasil dipilih.");
+
+    window.setTimeout(() => {
+      setToast("");
+    }, 1600);
+  };
 
   return (
-    <div className="min-h-screen" style={{ background: "#FFFCF7" }}>
+    <div className="min-h-screen overflow-x-hidden bg-[#FFFCF7]">
       <DashboardSidebar
         open={sidebarOpen}
         setOpen={setSidebarOpen}
         user={user}
       />
+
       <DashboardTopbar open={sidebarOpen} setOpen={setSidebarOpen} user={user} />
 
-      <main className="min-h-screen pt-[108px] sm:pt-[112px] md:pt-[116px] lg:pl-[270px] lg:pt-[110px]">
-        <div className="mx-auto w-full max-w-[1120px] px-4 pb-9 pt-3 sm:px-6 sm:pb-12 sm:pt-4 lg:px-8 lg:pt-5">
-          <section className="mb-5 sm:mb-6">
-            <div className="flex items-center gap-2.5 sm:gap-3">
+      <main
+        className="
+          min-h-screen w-full overflow-x-hidden
+          pt-[58px] sm:pt-[62px]
+          lg:pl-[270px] lg:pt-[64px]
+        "
+      >
+        <div
+          className="
+            w-full max-w-[1160px]
+            px-3 pb-10 pt-3
+            sm:px-5 sm:pt-4
+            lg:mx-0 lg:px-8 lg:pt-5
+          "
+        >
+          <section className="mb-4">
+            <div className="flex min-w-0 items-center gap-2.5">
               <PngIcon
                 name="icon-title-voucher.png"
                 alt="Voucher Saya"
-                className="h-8 w-8 shrink-0 object-contain sm:h-10 sm:w-10"
+                className="h-6 w-6 shrink-0 object-contain sm:h-8 sm:w-8 lg:h-9 lg:w-9"
               />
 
-              <h1
-                className="text-[30px] font-black leading-tight sm:text-[38px] lg:text-[42px]"
-                style={{ color: "#111827" }}
-              >
-                Voucher Saya
+              <h1 className="min-w-0 text-[22px] font-black leading-tight text-[#111827] sm:text-[30px] lg:text-[32px]">
+                Voucher Bintangku
               </h1>
             </div>
 
-            <p
-              className="mt-2 text-[14px] font-semibold sm:text-[19px] lg:text-[20px]"
-              style={{ color: SOFT_TEXT }}
-            >
+            <p className="mt-1.5 text-[12px] font-semibold leading-relaxed text-[#9AA4B5] sm:text-[14px]">
               Kelola dan gunakan voucher diskonmu saat berbelanja.
             </p>
           </section>
+
+          {toast ? (
+            <div className="mb-4 rounded-[14px] border border-[#BDEAFF] bg-[#EAF8FF] px-4 py-3 text-[12px] font-black text-[#0077C8]">
+              {toast}
+            </div>
+          ) : null}
 
           <CategoryFilter
             activeCategory={activeCategory}
@@ -657,6 +798,7 @@ export default function VoucherPage() {
             vouchers={visibleVouchers}
             copiedCode={copiedCode}
             setCopiedCode={setCopiedCode}
+            onUseVoucher={handleUseVoucher}
           />
 
           <VoucherRewardBanner />

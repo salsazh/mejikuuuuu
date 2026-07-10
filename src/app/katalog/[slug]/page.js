@@ -9,7 +9,8 @@ import Footer from "@/components/layout/Footer";
 
 import {
   findProductBySlug,
-  getFreeProducts,
+  getCatalogProducts,
+  getProductDetailLoginHref,
   loadCatalogProducts,
 } from "@/lib/products/publicCatalog";
 
@@ -30,20 +31,31 @@ export default function PublicProductDetailPage() {
       setLoading(true);
 
       const result = await loadCatalogProducts();
-      const freeProducts = getFreeProducts(result);
+      const catalogProducts = getCatalogProducts(result);
 
       if (mounted) {
-        setProducts(freeProducts);
+        setProducts(catalogProducts);
         setLoading(false);
       }
     }
 
     getProducts();
 
+    function handleProductUpdate() {
+      getProducts();
+    }
+
+    window.addEventListener("mejiku-products-updated", handleProductUpdate);
+
     return () => {
       mounted = false;
+      window.removeEventListener("mejiku-products-updated", handleProductUpdate);
     };
   }, []);
+
+  useEffect(() => {
+    setActiveImage(0);
+  }, [slug]);
 
   const product = useMemo(() => {
     return findProductBySlug(products, slug);
@@ -54,13 +66,13 @@ export default function PublicProductDetailPage() {
       ? product.images
       : product?.image
       ? [product.image]
-      : [];
+      : ["/dashboard/products/product-1.png"];
 
   const bullets = Array.isArray(product?.bullets) ? product.bullets : [];
 
-  const paymentPath = product
-    ? `/dashboard/katalog/${product.slug}/pembayaran`
-    : "/dashboard/katalog";
+  const detailLoginPath = product
+    ? getProductDetailLoginHref(product.slug)
+    : "/login?next=/dashboard/katalog";
 
   const handlePrevImage = () => {
     if (images.length <= 1) return;
@@ -112,7 +124,7 @@ export default function PublicProductDetailPage() {
             </h1>
 
             <p className="mt-2 max-w-[420px] text-[14px] font-medium text-[#6B7280]">
-              Produk ini tidak tersedia di katalog gratis.
+              Produk ini belum tersedia di katalog.
             </p>
 
             <button
@@ -153,8 +165,7 @@ export default function PublicProductDetailPage() {
 
           <div className="mb-5 rounded-[18px] border border-[#EEF2F6] bg-white px-4 py-4 sm:mb-7 sm:rounded-[20px] sm:px-7">
             <h1 className="text-[18px] font-black leading-tight text-[#111827] sm:text-[26px] lg:text-[30px]">
-              TENTANG{" "}
-              <span className="text-[#FF5C00]">GAME</span>
+              TENTANG <span className="text-[#FF5C00]">GAME</span>
               <span className="text-[#111827]"> - </span>
               <span className="text-[#009EFF]">
                 {product.detailName || product.title}
@@ -189,7 +200,9 @@ export default function PublicProductDetailPage() {
                           draggable={false}
                           className="h-full w-full select-none object-contain"
                           onError={(event) => {
-                            event.currentTarget.src = product.image;
+                            event.currentTarget.src =
+                              product.image ||
+                              "/dashboard/products/product-1.png";
                           }}
                         />
                       </div>
@@ -248,6 +261,10 @@ export default function PublicProductDetailPage() {
                 <span className="inline-flex h-7 items-center rounded-full bg-[#EAF3FF] px-3 text-[11px] font-black text-[#009EFF]">
                   {product.price}
                 </span>
+
+                <span className="inline-flex h-7 items-center rounded-full bg-[#ECFDF3] px-3 text-[11px] font-black text-[#16A34A]">
+                  {product.category}
+                </span>
               </div>
 
               <p className="text-[13px] font-medium leading-[1.75] text-[#111827] sm:text-[14px] lg:text-[15px]">
@@ -264,26 +281,13 @@ export default function PublicProductDetailPage() {
                 </div>
               )}
 
-              <div className="mt-8 flex items-center gap-3 sm:gap-4">
+              <div className="mt-8">
                 <Link
-                  href={paymentPath}
-                  className="flex h-12 flex-1 items-center justify-center rounded-full bg-[#FF7900] text-[13px] font-black text-white shadow-sm transition hover:bg-[#E86D00] active:scale-[0.98] sm:h-14 sm:text-[15px]"
+                  href={detailLoginPath}
+                  className="flex h-12 w-full items-center justify-center rounded-full bg-[#FF7900] text-[13px] font-black text-white shadow-sm transition hover:bg-[#E86D00] active:scale-[0.98] sm:h-14 sm:text-[15px]"
                 >
-                  Beli Produk
+                  Masuk untuk Melihat Produk
                 </Link>
-
-                <button
-                  type="button"
-                  style={{ borderColor: "#FF7900" }}
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 bg-white transition active:scale-[0.96] sm:h-14 sm:w-14"
-                  aria-label="WhatsApp"
-                >
-                  <img
-                    src="/dashboard/icons/whatsapp.png"
-                    alt="WhatsApp"
-                    className="h-6 w-6 object-contain"
-                  />
-                </button>
               </div>
             </section>
           </div>

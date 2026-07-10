@@ -2,11 +2,18 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { login, signInWithGoogle } from "@/lib/actions/auth";
+import {
+  clearAdminSession,
+  isAdminEmail,
+  saveAdminSessionFromEmail,
+} from "@/lib/admin/adminAccess";
 
 export default function LoginForm() {
+  const router = useRouter();
+
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -27,12 +34,44 @@ export default function LoginForm() {
     setLoading(true);
     setError(null);
 
-    formData.set("next", nextPath);
+    const email = String(formData.get("email") || "")
+      .trim()
+      .toLowerCase();
 
-    const result = await login(formData);
+    const adminLogin = isAdminEmail(email);
+    const finalNextPath = adminLogin ? "/admin/beranda" : nextPath;
 
-    if (result?.error) {
-      setError(result.error);
+    formData.set("next", finalNextPath);
+
+    if (adminLogin) {
+      saveAdminSessionFromEmail(email);
+    } else {
+      clearAdminSession();
+    }
+
+    try {
+      const result = await login(formData);
+
+      if (result?.error) {
+        if (adminLogin) {
+          clearAdminSession();
+        }
+
+        setError(result.error);
+        setLoading(false);
+        return;
+      }
+
+      router.push(finalNextPath);
+      router.refresh();
+    } catch (err) {
+      console.error(err);
+
+      if (adminLogin) {
+        clearAdminSession();
+      }
+
+      setError("Gagal masuk. Silakan coba lagi.");
       setLoading(false);
     }
   }

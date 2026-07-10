@@ -2,191 +2,234 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { getProductDetailLoginHref } from "@/lib/products/publicCatalog";
 
-const cardThemes = [
+const productStyles = [
   {
-    card: "border-[#FF8A3D] bg-[#FFF1E8]",
-    imageBox: "bg-white",
+    border: "#FF8A4C",
+    bg: "#FFF0E8",
+    accent: "#FF7900",
   },
   {
-    card: "border-[#F6B800] bg-[#FFF8D9]",
-    imageBox: "bg-white",
+    border: "#FAB800",
+    bg: "#FFF9D9",
+    accent: "#E27A00",
   },
   {
-    card: "border-[#009EFF] bg-[#EFFFFF]",
-    imageBox: "bg-white",
+    border: "#009EFF",
+    bg: "#EAF8FF",
+    accent: "#009EFF",
   },
   {
-    card: "border-[#FF8A3D] bg-[#FFF1E8]",
-    imageBox: "bg-white",
+    border: "#22C55E",
+    bg: "#ECFDF3",
+    accent: "#16A34A",
   },
 ];
+
+const fixedCategories = [
+  "Semua",
+  "Edugame",
+  "Buku",
+  "Worksheet",
+  "Paket Bundling",
+];
+
+function getPriceFilter(product) {
+  if (product.isFree) return "Gratis";
+  return "Berbayar";
+}
 
 export default function PublicProductGrid({ products = [] }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("Semua");
-  const [age, setAge] = useState("Usia");
+  const [age, setAge] = useState("Semua");
+  const [price, setPrice] = useState("Semua");
 
   const categories = useMemo(() => {
-    const values = products.map((item) => item.category).filter(Boolean);
-    return ["Semua", ...Array.from(new Set(values))];
+    const dynamicCategories = products
+      .map((item) => item.category)
+      .filter(Boolean);
+
+    return Array.from(new Set([...fixedCategories, ...dynamicCategories]));
   }, [products]);
 
   const ages = useMemo(() => {
-    const values = products.map((item) => item.age).filter(Boolean);
-    return ["Usia", ...Array.from(new Set(values))];
+    return Array.from(
+      new Set(["Semua", ...products.map((item) => item.age).filter(Boolean)])
+    );
   }, [products]);
 
   const filteredProducts = useMemo(() => {
-    return products.filter((item) => {
-      const keyword = search.toLowerCase().trim();
+    const keyword = search.toLowerCase().trim();
 
-      const matchSearch =
+    return products.filter((item) => {
+      const title = String(item.title || "").toLowerCase();
+      const desc = String(item.description || "").toLowerCase();
+      const detail = String(item.detailText || "").toLowerCase();
+
+      const matchKeyword =
         !keyword ||
-        item.title?.toLowerCase().includes(keyword) ||
-        item.description?.toLowerCase().includes(keyword) ||
-        item.category?.toLowerCase().includes(keyword);
+        title.includes(keyword) ||
+        desc.includes(keyword) ||
+        detail.includes(keyword);
 
       const matchCategory =
-        category === "Semua" || item.category === category;
+        category === "Semua" || String(item.category) === category;
 
-      const matchAge = age === "Usia" || item.age === age;
+      const matchAge = age === "Semua" || String(item.age) === age;
 
-      return matchSearch && matchCategory && matchAge;
+      const matchPrice = price === "Semua" || getPriceFilter(item) === price;
+
+      return matchKeyword && matchCategory && matchAge && matchPrice;
     });
-  }, [products, search, category, age]);
+  }, [products, search, category, age, price]);
+
+  function resetFilter() {
+    setSearch("");
+    setCategory("Semua");
+    setAge("Semua");
+    setPrice("Semua");
+  }
 
   return (
-    <section className="bg-[#FFFCF7] px-4 pb-16 pt-5">
+    <section className="bg-[#FFFCF7] px-3 pb-14 pt-6 sm:px-5 sm:pt-8 lg:px-8">
       <div className="mx-auto w-full max-w-[1180px]">
-        {/* FILTER AREA */}
-        <div className="mx-auto mb-5 w-full max-w-[820px]">
-          {/* Baris 1: Search */}
+        <div className="relative mb-3">
+          <img
+            src="/dashboard/icons/search.png"
+            alt="Search"
+            className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 object-contain sm:h-5 sm:w-5"
+          />
+
           <input
-            type="text"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Cari Produk..."
-            className="h-9 w-full rounded-full border border-[#DDE5EF] bg-white px-6 text-[12px] font-medium text-[#111827] outline-none transition placeholder:text-[#9CA3AF] focus:border-[#009EFF]"
+            className="h-11 w-full rounded-full border border-[#DCE6F2] bg-white pl-11 pr-4 text-[14px] font-semibold text-[#17396B] outline-none placeholder:text-[#94A3B8] focus:border-[#009EFF] sm:h-12 sm:text-[15px]"
           />
-
-          {/* Baris 2: Semua filter dalam 1 baris */}
-          <div className="mt-3 overflow-x-auto pb-1">
-            <div className="flex min-w-[620px] items-center gap-3 sm:min-w-0">
-              <button
-                type="button"
-                onClick={() => {
-                  setCategory("Semua");
-                  setAge("Usia");
-                }}
-                className="h-9 flex-1 rounded-full bg-[#009EFF] px-4 text-[11px] font-black text-white transition active:scale-[0.98] sm:text-[12px]"
-              >
-                Semua
-              </button>
-
-              <select
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-                className="h-9 flex-1 rounded-full border border-[#DDE5EF] bg-white px-4 text-center text-[11px] font-bold text-[#6B7280] outline-none transition focus:border-[#009EFF] sm:text-[12px]"
-              >
-                {categories.map((item) => (
-                  <option key={item} value={item}>
-                    {item === "Semua" ? "Jenis Edugame" : item}
-                  </option>
-                ))}
-              </select>
-
-              <select
-                value={age}
-                onChange={(event) => setAge(event.target.value)}
-                className="h-9 flex-1 rounded-full border border-[#DDE5EF] bg-white px-4 text-center text-[11px] font-bold text-[#6B7280] outline-none transition focus:border-[#009EFF] sm:text-[12px]"
-              >
-                {ages.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="button"
-                className="h-9 flex-1 rounded-full border border-[#DDE5EF] bg-white px-4 text-[11px] font-bold text-[#6B7280] transition active:scale-[0.98] sm:text-[12px]"
-              >
-                Gratis
-              </button>
-            </div>
-          </div>
         </div>
 
-        <div className="mb-5">
-          <span className="inline-flex h-7 items-center rounded-full bg-[#FFF0BD] px-4 text-[11px] font-black text-[#D89000]">
-            Produk Gratis
-          </span>
+        <div className="mb-5 grid grid-cols-2 gap-2 md:grid-cols-4">
+          <button
+            type="button"
+            onClick={resetFilter}
+            className={`h-10 rounded-full px-3 text-[13px] font-black transition sm:h-11 sm:text-[14px] ${
+              category === "Semua" && age === "Semua" && price === "Semua"
+                ? "bg-[#009EFF] text-white"
+                : "border border-[#DCE6F2] bg-white text-[#64748B]"
+            }`}
+          >
+            Semua
+          </button>
+
+          <select
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            className="h-10 min-w-0 rounded-full border border-[#DCE6F2] bg-white px-3 text-center text-[13px] font-bold text-[#64748B] outline-none [text-align-last:center] sm:h-11 sm:text-[14px]"
+          >
+            {categories.map((item) => (
+              <option key={item} value={item}>
+                {item === "Semua" ? "Jenis Produk" : item}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={age}
+            onChange={(event) => setAge(event.target.value)}
+            className="h-10 min-w-0 rounded-full border border-[#DCE6F2] bg-white px-3 text-center text-[13px] font-bold text-[#64748B] outline-none [text-align-last:center] sm:h-11 sm:text-[14px]"
+          >
+            {ages.map((item) => (
+              <option key={item} value={item}>
+                {item === "Semua" ? "Usia" : item}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={price}
+            onChange={(event) => setPrice(event.target.value)}
+            className="h-10 min-w-0 rounded-full border border-[#DCE6F2] bg-white px-3 text-center text-[13px] font-bold text-[#64748B] outline-none [text-align-last:center] sm:h-11 sm:text-[14px]"
+          >
+            <option value="Semua">Harga</option>
+            <option value="Gratis">Gratis</option>
+            <option value="Berbayar">Berbayar</option>
+          </select>
         </div>
 
         {filteredProducts.length === 0 ? (
-          <div className="flex min-h-[260px] items-center justify-center rounded-[24px] border border-dashed border-[#FFD7B8] bg-white px-5 text-center">
+          <div className="flex min-h-[260px] items-center justify-center rounded-[24px] border border-[#EEF2F6] bg-white px-5 text-center">
             <div>
-              <h2 className="text-[18px] font-black text-[#173B75]">
-                Produk gratis belum tersedia
-              </h2>
+              <h3 className="text-[18px] font-black text-[#173B75]">
+                Produk belum ditemukan
+              </h3>
 
-              <p className="mt-2 text-[13px] font-medium text-[#6B7280]">
-                Produk gratis akan tampil otomatis setelah data ditambahkan dari
-                dashboard admin.
+              <p className="mt-2 text-[14px] font-semibold text-[#64748B]">
+                Coba ubah kata kunci atau filter produk.
               </p>
+
+              <button
+                type="button"
+                onClick={resetFilter}
+                className="mt-5 rounded-full bg-[#FF7900] px-6 py-3 text-[13px] font-black text-white"
+              >
+                Reset Filter
+              </button>
             </div>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {filteredProducts.map((product, index) => {
-              const nextDetail = `/katalog/${product.slug}`;
-              const loginHref = `/login?next=${encodeURIComponent(nextDetail)}`;
-              const theme = cardThemes[index % cardThemes.length];
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
+            {filteredProducts.map((item, index) => {
+              const style = productStyles[index % productStyles.length];
+              const detailHref = getProductDetailLoginHref(item.slug);
 
               return (
                 <article
-                  key={product.slug}
-                  className={`flex min-h-[420px] flex-col rounded-[20px] border-2 p-4 shadow-sm transition hover:-translate-y-1 hover:shadow-md ${theme.card}`}
+                  key={item.slug}
+                  className="flex min-w-0 flex-col rounded-[18px] border-2 p-2.5 shadow-sm transition hover:-translate-y-1 hover:shadow-md sm:rounded-[22px] sm:p-4"
+                  style={{
+                    borderColor: style.border,
+                    backgroundColor: style.bg,
+                  }}
                 >
-                  <div
-                    className={`flex h-[210px] items-center justify-center overflow-hidden rounded-[16px] ${theme.imageBox}`}
-                  >
+                  <div className="overflow-hidden rounded-[14px] bg-white p-2 sm:rounded-[18px]">
                     <img
-                      src={product.image}
-                      alt={product.title}
-                      className="h-full w-full object-contain p-3"
+                      src={item.image}
+                      alt={item.title}
+                      className="h-[120px] w-full object-contain sm:h-[170px] md:h-[190px] lg:h-[205px]"
                       onError={(event) => {
                         event.currentTarget.src =
-                          "/dashboard/products/product-2.png";
+                          "/dashboard/products/product-1.png";
                       }}
                     />
                   </div>
 
-                  <div className="mt-4 flex items-center justify-between gap-2">
-                    <span className="inline-flex h-6 items-center rounded-full bg-white/70 px-3 text-[10px] font-black text-[#FF7900]">
-                      {product.age}
-                    </span>
+                  <div className="mt-2 flex items-start justify-between gap-2 text-[10px] font-black leading-tight sm:mt-3 sm:text-[12px]">
+                    <span className="min-w-0 text-[#FF7900]">{item.age}</span>
 
-                    <span className="text-[11px] font-black text-[#009EFF]">
-                      {product.price}
+                    <span className="shrink-0 text-[#009EFF]">
+                      {item.price}
                     </span>
                   </div>
 
-                  <h3 className="mt-3 line-clamp-2 min-h-[38px] text-[14px] font-black leading-tight text-[#173B75]">
-                    {product.title}
+                  <h3 className="mt-1.5 line-clamp-2 text-[12.5px] font-black leading-tight text-[#17396B] sm:text-[16px] lg:text-[17px]">
+                    {item.title}
                   </h3>
 
-                  <p className="mt-2 line-clamp-2 min-h-[36px] text-[12px] font-medium leading-relaxed text-[#374151]">
-                    {product.description}
+                  <p className="mt-1 line-clamp-2 text-[10.5px] font-medium leading-snug text-[#64748B] sm:text-[13px]">
+                    {item.description}
                   </p>
 
-                  <div className="mt-auto pt-5">
+                  <div className="mt-auto pt-3">
                     <Link
-                      href={loginHref}
-                      className="flex h-11 w-full items-center justify-center rounded-full bg-[#FF7900] text-[12px] font-black text-white transition hover:bg-[#E86D00] active:scale-[0.98]"
+                      href={detailHref}
+                      className="flex h-9 w-full items-center justify-center rounded-full text-[11px] font-black text-white transition active:scale-[0.98] sm:h-10 sm:text-[13px]"
+                      style={{
+                        backgroundColor: style.accent,
+                      }}
                     >
-                      Lihat Detail Produk
+                      Lihat Detail
                     </Link>
                   </div>
                 </article>

@@ -33,9 +33,9 @@ const menus = [
     href: "/dashboard/katalog",
   },
   {
-    label: "Riwayat Transaksi",
-    icon: "/dashboard/icons/history.png",
-    href: "/dashboard/riwayat-transaksi",
+    label: "Cari Kado",
+    icon: "/dashboard/icons/kado.png",
+    href: "/dashboard/cari-kado",
   },
   {
     label: "Profil",

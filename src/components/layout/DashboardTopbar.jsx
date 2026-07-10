@@ -47,6 +47,7 @@ export default function DashboardTopbar({ open, setOpen, user }) {
   };
 
   const poin = mergedUser?.poin ?? 0;
+
   const avatar =
     mergedUser?.avatar ||
     mergedUser?.avatar_url ||
@@ -57,6 +58,7 @@ export default function DashboardTopbar({ open, setOpen, user }) {
       <div className="flex h-[72px] items-center justify-between gap-3 px-4 sm:px-5 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <button
+            type="button"
             onClick={() => setOpen((prev) => !prev)}
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[18px] font-black text-[#173B75] shadow-sm transition-all hover:bg-[#FFF4EC] active:scale-[0.96] lg:hidden"
             aria-label={open ? "Tutup sidebar" : "Buka sidebar"}
@@ -78,8 +80,9 @@ export default function DashboardTopbar({ open, setOpen, user }) {
               alt="Bintang"
               className="h-4 w-4 object-contain"
             />
+
             <span className="text-[12px] font-black text-[#173B75]">
-              {poin.toLocaleString("id-ID")}
+              {Number(poin || 0).toLocaleString("id-ID")}
             </span>
           </div>
 
@@ -89,23 +92,11 @@ export default function DashboardTopbar({ open, setOpen, user }) {
               alt="Bintang"
               className="h-4 w-4 object-contain"
             />
+
             <span className="text-[12px] font-black text-[#173B75]">
-              {poin.toLocaleString("id-ID")}
+              {Number(poin || 0).toLocaleString("id-ID")}
             </span>
           </div>
-
-          <button
-            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] bg-white shadow-sm transition-all hover:bg-[#FFF4EC] active:scale-[0.96] md:h-11 md:w-11"
-            aria-label="Notifikasi"
-          >
-            <img
-              src="/dashboard/icons/notification.png"
-              alt="Notification Icon"
-              className="h-5 w-5 object-contain"
-            />
-
-            <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#FF7900]" />
-          </button>
 
           <button
             type="button"

@@ -13,11 +13,6 @@ const defaultProfile = {
   email: "admin@mejiku.com",
   phone: "08123456789",
   kota: "Bantul, Yogyakarta",
-  role: "Orang Tua",
-  childAge: "5 - 6 Tahun",
-  bio: "Ibu dari 2 anak yang senang belajar. Bergabung di Mejiku.id untuk menemukan konten edukasi terbaik untuk buah hati tersayang.",
-  level: "Pahlawan Cilik",
-  joined: "Bergabung Januari 2026",
   avatar: "/dashboard/profile/avatar.png",
 };
 
@@ -99,62 +94,36 @@ function Field({
   onChange,
   type = "text",
   placeholder = "",
-  textarea = false,
 }) {
   return (
-    <div className={textarea ? "sm:col-span-2" : ""}>
+    <div>
       <label className="mb-2 block text-[13px] font-black text-[#111827] sm:text-[15px]">
         {label}
       </label>
 
       <div
         className={`
-          flex w-full gap-3 rounded-[16px] bg-[#F1F1F1]
-          px-4 py-3 transition
-          ${
-            textarea
-              ? "min-h-[150px] items-start"
-              : "min-h-[52px] items-center"
-          }
+          flex min-h-[52px] w-full items-center gap-3 rounded-[16px]
+          bg-[#F1F1F1] px-4 py-3 transition
           ${isEditing ? "ring-2 ring-[#FF7900]/25" : ""}
         `}
       >
-        <Icon
-          src={icon}
-          alt={label}
-          className={textarea ? "mt-1 h-5 w-5" : "h-5 w-5"}
-        />
+        <Icon src={icon} alt={label} className="h-5 w-5" />
 
-        {textarea ? (
-          <textarea
-            value={form[field] || ""}
-            disabled={!isEditing}
-            placeholder={placeholder}
-            onChange={(e) => onChange(field, e.target.value)}
-            className="
-              min-h-[125px] w-full resize-none bg-transparent
-              text-[13px] font-medium leading-relaxed text-[#111827]
-              outline-none placeholder:text-[#9CA3AF]
-              disabled:cursor-default
-              sm:text-[14px]
-            "
-          />
-        ) : (
-          <input
-            type={type}
-            value={form[field] || ""}
-            disabled={!isEditing}
-            placeholder={placeholder}
-            onChange={(e) => onChange(field, e.target.value)}
-            className="
-              w-full bg-transparent
-              text-[13px] font-medium text-[#111827]
-              outline-none placeholder:text-[#9CA3AF]
-              disabled:cursor-default
-              sm:text-[14px]
-            "
-          />
-        )}
+        <input
+          type={type}
+          value={form[field] || ""}
+          disabled={!isEditing}
+          placeholder={placeholder}
+          onChange={(e) => onChange(field, e.target.value)}
+          className="
+            w-full bg-transparent
+            text-[13px] font-medium text-[#111827]
+            outline-none placeholder:text-[#9CA3AF]
+            disabled:cursor-default
+            sm:text-[14px]
+          "
+        />
       </div>
     </div>
   );
@@ -186,7 +155,16 @@ export default function ProfilePage() {
     if (savedProfile) {
       try {
         const parsed = JSON.parse(savedProfile);
-        const merged = { ...defaultProfile, ...parsed };
+
+        const merged = {
+          ...defaultProfile,
+          nama: parsed?.nama || parsed?.username || defaultProfile.nama,
+          email: parsed?.email || defaultProfile.email,
+          phone: parsed?.phone || defaultProfile.phone,
+          kota: parsed?.kota || defaultProfile.kota,
+          avatar: parsed?.avatar || defaultProfile.avatar,
+        };
+
         setForm(merged);
         setBackupForm(merged);
         return;
@@ -196,22 +174,21 @@ export default function ProfilePage() {
     }
 
     const userProfile = {
-      nama: user?.nama || user?.name || user?.full_name || defaultProfile.nama,
+      nama:
+        user?.username ||
+        user?.nama ||
+        user?.name ||
+        user?.full_name ||
+        defaultProfile.nama,
       email: user?.email || defaultProfile.email,
       phone: user?.phone || user?.no_hp || defaultProfile.phone,
       kota: user?.kota || user?.city || defaultProfile.kota,
-      role: user?.role || defaultProfile.role,
-      childAge:
-        user?.rentang_usia_anak || user?.childAge || defaultProfile.childAge,
-      bio: user?.bio || defaultProfile.bio,
-      level: user?.level || defaultProfile.level,
-      joined: user?.joined || user?.tanggal_bergabung || defaultProfile.joined,
       avatar: user?.avatar_url || user?.avatar || defaultProfile.avatar,
     };
 
     setForm(userProfile);
     setBackupForm(userProfile);
-  }, [user?.email, user?.nama, user?.name, user?.full_name]);
+  }, [user?.email, user?.username, user?.nama, user?.name, user?.full_name]);
 
   const handleChange = (field, value) => {
     setForm((prev) => ({
@@ -232,11 +209,13 @@ export default function ProfilePage() {
 
   const handleSave = () => {
     localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(form));
+
     window.dispatchEvent(
       new CustomEvent("mejiku-profile-updated", {
         detail: form,
       })
     );
+
     setBackupForm(form);
     setIsEditing(false);
   };
@@ -266,7 +245,8 @@ export default function ProfilePage() {
   const syncedUser = {
     ...user,
     ...form,
-    avatar_url: form.avatar || form.avatar_url || user?.avatar_url,
+    username: form.nama,
+    avatar_url: form.avatar || user?.avatar_url,
   };
 
   return (
@@ -312,7 +292,7 @@ export default function ProfilePage() {
             </div>
 
             <p className="mt-1 text-[13px] font-semibold text-[#9CA3AF] sm:text-[16px]">
-              Kelola informasi akun dan preferensimu
+              Kelola informasi akun dan keamananmu
             </p>
           </section>
 
@@ -553,10 +533,10 @@ export default function ProfilePage() {
             {activeTab === "info" && (
               <div className="grid grid-cols-1 gap-5 p-4 sm:grid-cols-2 sm:p-6">
                 <Field
-                  label="Nama Lengkap"
+                  label="Username"
                   field="nama"
                   icon="/dashboard/profil/user.png"
-                  placeholder="Masukkan nama lengkap"
+                  placeholder="Masukkan username"
                   form={form}
                   isEditing={isEditing}
                   onChange={handleChange}
@@ -574,10 +554,10 @@ export default function ProfilePage() {
                 />
 
                 <Field
-                  label="No.HP (WhatsApp)"
+                  label="No. HP"
                   field="phone"
                   icon="/dashboard/profil/phone.png"
-                  placeholder="Masukkan nomor WhatsApp"
+                  placeholder="Masukkan nomor HP"
                   form={form}
                   isEditing={isEditing}
                   onChange={handleChange}
@@ -588,37 +568,6 @@ export default function ProfilePage() {
                   field="kota"
                   icon="/dashboard/profil/location.png"
                   placeholder="Masukkan kota"
-                  form={form}
-                  isEditing={isEditing}
-                  onChange={handleChange}
-                />
-
-                <Field
-                  label="Saya bergabung sebagai"
-                  field="role"
-                  icon="/dashboard/profil/role.png"
-                  placeholder="Contoh: Orang Tua"
-                  form={form}
-                  isEditing={isEditing}
-                  onChange={handleChange}
-                />
-
-                <Field
-                  label="Rentang Usia Anak"
-                  field="childAge"
-                  icon="/dashboard/profil/age.png"
-                  placeholder="Contoh: 5 - 6 Tahun"
-                  form={form}
-                  isEditing={isEditing}
-                  onChange={handleChange}
-                />
-
-                <Field
-                  label="Bio Singkat"
-                  field="bio"
-                  icon="/dashboard/profil/bio.png"
-                  textarea
-                  placeholder="Tulis bio singkat"
                   form={form}
                   isEditing={isEditing}
                   onChange={handleChange}

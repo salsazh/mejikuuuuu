@@ -8,7 +8,7 @@ import PublicCatalogHero from "@/components/landing/katalog/PublicCatalogHero";
 import PublicProductGrid from "@/components/landing/katalog/PublicProductGrid";
 
 import {
-  getFreeProducts,
+  getCatalogProducts,
   loadCatalogProducts,
 } from "@/lib/products/publicCatalog";
 
@@ -23,18 +23,25 @@ export default function PublicCatalogPage() {
       setLoading(true);
 
       const result = await loadCatalogProducts();
-      const freeProducts = getFreeProducts(result);
+      const catalogProducts = getCatalogProducts(result);
 
       if (mounted) {
-        setProducts(freeProducts);
+        setProducts(catalogProducts);
         setLoading(false);
       }
     }
 
     getProducts();
 
+    function handleProductUpdate() {
+      getProducts();
+    }
+
+    window.addEventListener("mejiku-products-updated", handleProductUpdate);
+
     return () => {
       mounted = false;
+      window.removeEventListener("mejiku-products-updated", handleProductUpdate);
     };
   }, []);
 
